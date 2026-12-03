@@ -121,6 +121,9 @@ blockquote cite{font-style:normal;font-family:var(--mono);font-size:12px;color:v
 .quotes blockquote.more{display:none}
 .quotes.open blockquote.more{display:block}
 .more-btn{display:block;margin:6px auto 0;font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+#projectGrid .card.extra{display:none}
+#projectGrid.open .card.extra{display:flex}
+#projMoreBtn{margin-top:22px}
 .more-btn:hover{background:var(--ink);color:#fff}
 
 /* tolerance table */
@@ -242,6 +245,7 @@ footer .mono{font-family:var(--mono);font-size:14px}
     </div>
 
     <div class="grid" id="projectGrid"></div>
+    <button class="more-btn" id="projMoreBtn" aria-expanded="false">Show more products</button>
   </div>
 </section>
 
@@ -366,7 +370,7 @@ const P = {
     sum:"Revived poorly documented production lines built on failing end-of-life components.",
     res:"Protected lines carrying <b>80% of the client's business</b>",
     spec:[["Problem","Legacy lines were poorly documented and used failing end-of-life parts. 80% of the business relied on them."],["Scope","Study of existing hardware and software; component research and procurement; prototype build and test; system upgrade, characterization, and software update"],["Role","Mechanical, electrical, and software engineer"]]},
-  tpu:{t:"Google TPU Supercomputers",y:"Google · 2018–2021",imgs:["p007-007","p007-009"],
+  tpu:{t:"Google TPU Training Clusters",y:"Google · 2018–2021",imgs:["p007-007","p007-009"],
     sum:"TPU v3, v4 and v5: liquid-cooled, exaflop-scale machine-learning training systems. Best-in-market performance per cost. Used to train the leading LLMs at that time.",
     spec:[["Role","Technical lead of mechanical systems from concept to deployment: superpod, rack, tray, liquid cooling, water handling, power, fiber and copper interconnect"],["Processes","Stamping, injection molding, machining, welding, brazing, skiving, casting, extruding, die cutting, cabling, optics"],["Result","Optimized for cost, performance, deployment velocity, and serviceability."]]},
   antenna:{t:"5 GHz Omnidirectional Antenna",y:"Mimosa Networks · 2017",imgs:["new-30","p008-010","new-13","new-11"],pos:"50% 22%",
@@ -448,7 +452,12 @@ function card(key,it,showRes){
   return el;
 }
 const grid=document.getElementById("projectGrid");
-Object.entries(P).forEach(([k,v])=>{ if(k==="sifly"){all[k]=v;return;} grid.appendChild(card(k,v,true)); });
+let pastTpu=false;
+Object.entries(P).forEach(([k,v])=>{ if(k==="sifly"){all[k]=v;return;} const c=card(k,v,true); if(pastTpu)c.classList.add("extra"); grid.appendChild(c); if(k==="tpu")pastTpu=true; });
+const projMoreBtn=document.getElementById("projMoreBtn");
+projMoreBtn.addEventListener("click",()=>{ const open=grid.classList.toggle("open"); projMoreBtn.setAttribute("aria-expanded",open);
+  projMoreBtn.textContent=open?"Show fewer products":"Show more products";
+  if(!open) projMoreBtn.scrollIntoView({block:"center"}); });
 Object.entries(CAPS).forEach(([tab,items])=>{
   const box=document.getElementById("cap-"+tab);
   items.forEach(it=>{ it.body=`<p>${it.sum}</p>`+(it.tol?TOL:""); box.appendChild(card(it.k,it,false)); });
